@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build: 
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./database:/app/database
+    environment:
+      # If ollama is running on the host machine, you need to point to it.
+      # For Mac/Windows, host.docker.internal works.
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    # Note: We assume Ollama is running natively on the host machine.
+    # Running Ollama inside Docker requires GPU passthrough for good performance.
+
+  frontend:
+    build: 
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    environment:
+      # API_URL is set to backend inside docker network
+      - API_URL=http://backend:8000/api
